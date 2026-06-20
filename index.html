@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Ghar Register</title>
+<meta name="theme-color" content="#234C3F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ghar Register">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --ink:#23282F; --paper:#F6F1E4; --card:#FCF9EF; --line:#DCD2B8;
+    --bottle:#234C3F; --bottleDark:#15302A; --brass:#B9842C; --brassLight:#E7C171;
+    --green:#2F7A4F; --red:#B23A2E; --muted:#857C68;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:system-ui,-apple-system,sans-serif; padding-bottom:88px;
+    -webkit-tap-highlight-color: transparent;}
+  .serif{font-family:Georgia,"Palatino Linotype",serif;}
+  .header{background:var(--bottle); color:var(--brassLight); padding:20px 18px 16px;
+    padding-top:calc(20px + env(safe-area-inset-top));}
+  .header-row{display:flex; align-items:center; gap:10px;}
+  .header-icon{width:38px; height:38px; border-radius:10px; background:var(--bottleDark);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .header-title{font-size:20px; letter-spacing:.3px;}
+  .header-sub{font-size:12px; color:#CFE0D8; opacity:.85;}
+  .content{padding:14px 14px 0;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px;}
+  .row-flex{display:flex; align-items:center; gap:12px;}
+  .avatar{width:38px; height:38px; border-radius:50%; background:var(--brassLight); color:var(--bottleDark);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; flex-shrink:0;}
+  .name{font-weight:600; font-size:14px;}
+  .muted{color:var(--muted);}
+  .small{font-size:12px;}
+  .icon-btn{background:white; border:1px solid var(--line); border-radius:8px; width:32px; height:32px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .icon-btn svg{pointer-events:none;}
+  .pill-btn{width:38px; height:36px; border-radius:8px; border:1px solid var(--line); background:white;
+    color:var(--muted); font-weight:700; font-size:14px; cursor:pointer;}
+  .pill-btn.p-active{background:var(--green); color:white; border:none;}
+  .pill-btn.a-active{background:var(--red); color:white; border:none;}
+  .btn-primary{background:var(--bottle); color:white; border:none; border-radius:8px; padding:9px 0; font-weight:600; cursor:pointer;}
+  .btn-secondary{background:white; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:9px 0; font-weight:600; cursor:pointer;}
+  .btn-pill-action{display:flex; align-items:center; gap:4px; border:none; border-radius:20px; padding:6px 12px;
+    font-size:13px; font-weight:600; cursor:pointer; color:white;}
+  input[type=text],input[type=number],input[type=date]{width:100%; padding:9px 10px; border-radius:8px;
+    border:1px solid var(--line); margin-bottom:8px; font-size:14px; background:white; color:var(--ink);}
+  .form-title{font-size:13px; font-weight:700; margin-bottom:8px;}
+  .date-card{display:flex; align-items:center; justify-content:space-between;}
+  .date-label{font-weight:600; font-size:16px;}
+  .jump-today{font-size:11px; color:var(--brass); background:none; border:none; cursor:pointer; text-decoration:underline; padding:0;}
+  .month-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .month-label{font-size:17px; font-weight:700;}
+  .bar-track{height:5px; background:var(--line); border-radius:3px; margin-top:6px; overflow:hidden;}
+  .bar-fill{height:100%; background:var(--brass);}
+  .total-card{background:var(--bottle); border-radius:14px; padding:16px 18px; margin-top:6px; margin-bottom:16px;}
+  .total-label{color:#CFE0D8; font-size:12px;}
+  .total-amt{color:var(--brassLight); font-size:28px; font-weight:700; font-variant-numeric:tabular-nums;}
+  .empty{text-align:center; padding:36px 16px; color:var(--muted);}
+  .error-banner{margin:10px 14px 0; background:#F8E6E2; border:1px solid var(--red); color:var(--red);
+    border-radius:8px; padding:8px 12px; font-size:13px; display:flex; justify-content:space-between; align-items:center;}
+  .error-banner button{background:none; border:none; color:var(--red); cursor:pointer;}
+  .nav{position:fixed; bottom:0; left:0; right:0; background:var(--bottle); display:flex;
+    justify-content:space-around; padding:10px 0 16px; padding-bottom:calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 -2px 10px rgba(0,0,0,.15);}
+  .nav-btn{background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:2px;
+    cursor:pointer; color:#7FA396;}
+  .nav-btn.active{color:var(--brassLight);}
+  .nav-btn span{font-size:11px; font-weight:500;}
+  .nav-btn.active span{font-weight:700;}
+  @keyframes stampPop{0%{transform:scale(1.35) rotate(-7deg); opacity:.5;}60%{transform:scale(.93) rotate(2deg);}100%{transform:scale(1) rotate(0);}}
+  .stamp-pop{animation:stampPop 260ms ease-out;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const ICONS = {
+  chevronLeft: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevronRight:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  check:       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  pencil:      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  trash:       '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
+  x:           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  calendar:    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  users:       '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  wallet:      '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+  clipboard:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></svg>',
+  plus:        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
+};
+
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function dateKey(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function monthKeyOf(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1); }
+function daysInMonth(d){ return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); }
+function monthLabel(d){ return d.toLocaleDateString('en-US',{month:'long', year:'numeric'}); }
+function dayLabel(d){ return d.toLocaleDateString('en-US',{weekday:'short', day:'numeric', month:'short'}); }
+function initials(name){ return (name||'?').trim().charAt(0).toUpperCase(); }
+
+function loadWorkers(){ try { return JSON.parse(localStorage.getItem('gh_workers')||'[]'); } catch(e){ return []; } }
+function saveWorkersLS(list){ localStorage.setItem('gh_workers', JSON.stringify(list)); }
+function loadSettings(){ try { return JSON.parse(localStorage.getItem('gh_settings')||'{"currency":"AED"}'); } catch(e){ return {currency:'AED'}; } }
+function saveSettingsLS(s){ localStorage.setItem('gh_settings', JSON.stringify(s)); }
+function loadMonth(mKey){ try { return JSON.parse(localStorage.getItem('gh_att_'+mKey)||'{}'); } catch(e){ return {}; } }
+function saveMonth(mKey, data){ localStorage.setItem('gh_att_'+mKey, JSON.stringify(data)); }
+
+let state = {
+  workers: [],
+  attendanceCache: {},
+  loadedMonths: {},
+  currency: 'AED',
+  tab: 'mark',
+  selectedDate: new Date(),
+  summaryMonth: new Date(),
+  showForm: false,
+  editingId: null,
+  formDraft: {name:'', role:'', rate:''},
+  confirmDeleteId: null,
+  editingCurrency: false,
+  error: null,
+};
+let pendingStamp = null;
+
+function ensureMonthLoaded(mKey){
+  if (!state.loadedMonths[mKey]){
+    state.attendanceCache[mKey] = loadMonth(mKey);
+    state.loadedMonths[mKey] = true;
+  }
+}
+
+function init(){
+  state.workers = loadWorkers();
+  const s = loadSettings();
+  state.currency = s.currency || 'AED';
+  ensureMonthLoaded(monthKeyOf(state.selectedDate));
+  ensureMonthLoaded(monthKeyOf(state.summaryMonth));
+  render();
+  if ('serviceWorker' in navigator){
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  }
+}
+
+function setTab(t){ state.tab = t; if (t==='mark') ensureMonthLoaded(monthKeyOf(state.selectedDate)); if (t==='summary') ensureMonthLoaded(monthKeyOf(state.summaryMonth)); render(); }
+function shiftDate(delta){ const d=new Date(state.selectedDate); d.setDate(d.getDate()+delta); state.selectedDate=d; ensureMonthLoaded(monthKeyOf(d)); render(); }
+function jumpToday(){ state.selectedDate = new Date(); ensureMonthLoaded(monthKeyOf(state.selectedDate)); render(); }
+function setDateFromInput(val){ if(!val) return; state.selectedDate = new Date(val+'T00:00:00'); ensureMonthLoaded(monthKeyOf(state.selectedDate)); render(); }
+function shiftSummaryMonth(delta){ const d=new Date(state.summaryMonth); d.setMonth(d.getMonth()+delta); state.summaryMonth=d; ensureMonthLoaded(monthKeyOf(d)); render(); }
+
+function setStatus(workerId, status){
+  const mKey = monthKeyOf(state.selectedDate);
+  const day = pad2(state.selectedDate.getDate());
+  const monthData = Object.assign({}, state.attendanceCache[mKey]||{});
+  const wd = Object.assign({}, monthData[workerId]||{});
+  wd[day] = status;
+  monthData[workerId] = wd;
+  state.attendanceCache[mKey] = monthData;
+  saveMonth(mKey, monthData);
+  pendingStamp = workerId+'-'+day;
+  render();
+}
+
+function markAllPresent(){
+  const mKey = monthKeyOf(state.selectedDate);
+  const day = pad2(state.selectedDate.getDate());
+  const monthData = Object.assign({}, state.attendanceCache[mKey]||{});
+  state.workers.forEach(w => { monthData[w.id] = Object.assign({}, monthData[w.id]||{}, {[day]:'P'}); });
+  state.attendanceCache[mKey] = monthData;
+  saveMonth(mKey, monthData);
+  render();
+}
+
+function openAddForm(){ state.showForm=true; state.editingId=null; state.formDraft={name:'',role:'',rate:''}; state.error=null; render(); }
+function openEditForm(id){ const w=state.workers.find(x=>x.id===id); if(!w) return; state.showForm=true; state.editingId=id; state.formDraft={name:w.name, role:w.role||'', rate:String(w.dailyRate)}; state.error=null; render(); }
+function cancelForm(){ state.showForm=false; state.editingId=null; state.error=null; render(); }
+
+function submitForm(){
+  const name = document.getElementById('f-name').value.trim();
+  const role = document.getElementById('f-role').value.trim();
+  const rateRaw = document.getElementById('f-rate').value;
+  const rate = parseFloat(rateRaw);
+  state.formDraft = {name, role, rate: rateRaw};
+  if (!name || isNaN(rate) || rate<=0){ state.error='Enter a name and a daily rate greater than zero.'; render(); return; }
+  if (state.editingId){
+    state.workers = state.workers.map(w => w.id===state.editingId ? Object.assign({}, w, {name, role, dailyRate:rate}) : w);
+  } else {
+    state.workers = state.workers.concat([{id:Date.now().toString(), name, role, dailyRate:rate}]);
+  }
+  saveWorkersLS(state.workers);
+  state.showForm=false; state.editingId=null; state.error=null;
+  render();
+}
+
+function askDelete(id){ state.confirmDeleteId=id; render(); }
+function cancelDelete(){ state.confirmDeleteId=null; render(); }
+function deleteWorker(id){ state.workers = state.workers.filter(w=>w.id!==id); saveWorkersLS(state.workers); state.confirmDeleteId=null; render(); }
+
+function openCurrencyEdit(){ state.editingCurrency=true; render(); }
+function saveCurrency(){ const v=(document.getElementById('currency-input').value||'').trim()||'AED'; state.currency=v; state.editingCurrency=false; saveSettingsLS({currency:v}); render(); }
+function dismissError(){ state.error=null; render(); }
+
+function renderHeader(){
+  return '<div class="header"><div class="header-row">'+
+    '<div class="header-icon">'+ICONS.clipboard+'</div>'+
+    '<div><div class="header-title serif">Ghar Register</div>'+
+    '<div class="header-sub">Daily attendance &amp; monthly wages</div></div>'+
+    '</div></div>';
+}
+
+function renderError(){
+  if (!state.error) return '';
+  return '<div class="error-banner"><span>'+esc(state.error)+'</span>'+
+    '<button onclick="dismissError()">'+ICONS.x+'</button></div>';
+}
+
+function renderMarkTab(){
+  const mKey = monthKeyOf(state.selectedDate);
+  const mData = state.attendanceCache[mKey] || {};
+  const day = pad2(state.selectedDate.getDate());
+  const isToday = dateKey(state.selectedDate) === dateKey(new Date());
+  const monthSoFar = state.workers.reduce((sum,w)=>{
+    const wd = mData[w.id]||{};
+    return sum + Object.values(wd).filter(s=>s==='P').length * w.dailyRate;
+  },0);
+
+  let html = '<div class="content">';
+  html += '<div class="card date-card" style="flex-direction:column; align-items:stretch;">';
+  html += '<div style="display:flex; align-items:center; justify-content:space-between;">';
+  html += '<button class="icon-btn" onclick="shiftDate(-1)">'+ICONS.chevronLeft+'</button>';
+  html += '<div style="text-align:center;"><div class="date-label serif">'+dayLabel(state.selectedDate)+'</div>';
+  if (!isToday) html += '<button class="jump-today" onclick="jumpToday()">jump to today</button>';
+  html += '</div>';
+  html += '<button class="icon-btn" onclick="shiftDate(1)">'+ICONS.chevronRight+'</button>';
+  html += '</div>';
+  html += '<input type="date" value="'+dateKey(state.selectedDate)+'" max="'+dateKey(new Date())+'" style="margin-top:8px;" onchange="setDateFromInput(this.value)">';
+  html += '</div>';
+
+  html += '<div style="display:flex; justify-content:space-between; align-items:center; margin:12px 2px 8px;">';
+  html += '<div class="small muted">This month so far: <strong style="color:var(--bottle);">'+esc(state.currency)+' '+monthSoFar.toLocaleString()+'</strong></div>';
+  if (state.workers.length>0) html += '<button class="btn-pill-action" style="background:var(--green);" onclick="markAllPresent()">'+ICONS.check+' Mark all present</button>';
+  html += '</div>';
+
+  if (state.workers.length===0){
+    html += '<div class="empty"><div class="small" style="margin-bottom:10px;">No staff added yet.</div>'+
+      '<button class="btn-pill-action" style="background:var(--brass);" onclick="setTab(\'staff\')">Add your first staff member</button></div>';
+  } else {
+    state.workers.forEach(w=>{
+      const status = (mData[w.id]||{})[day];
+      const key = w.id+'-'+day;
+      const stampClass = (pendingStamp===key) ? ' stamp-pop' : '';
+      html += '<div class="card row-flex">';
+      html += '<div class="avatar">'+esc(initials(w.name))+'</div>';
+      html += '<div style="flex:1; min-width:0;"><div class="name">'+esc(w.name)+'</div>';
+      html += '<div class="small muted">'+(w.role? esc(w.role)+' &middot; ':'')+esc(state.currency)+' '+w.dailyRate+'/day</div></div>';
+      html += '<div style="display:flex; gap:6px;" class="'+stampClass.trim()+'">';
+      html += '<button class="pill-btn'+(status==='P'?' p-active':'')+'" onclick="setStatus(\''+w.id+'\',\'P\')">P</button>';
+      html += '<button class="pill-btn'+(status==='A'?' a-active':'')+'" onclick="setStatus(\''+w.id+'\',\'A\')">A</button>';
+      html += '</div></div>';
+    });
+  }
+  html += '</div>';
+  pendingStamp = null;
+  return html;
+}
+
+function renderStaffTab(){
+  let html = '<div class="content">';
+  html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">';
+  html += '<div class="serif" style="font-size:18px; font-weight:700;">Staff</div>';
+  if (!state.showForm) html += '<button class="btn-pill-action" style="background:var(--brass);" onclick="openAddForm()">'+ICONS.plus+' Add staff</button>';
+  html += '</div>';
+
+  if (state.showForm){
+    html += '<div class="card">';
+    html += '<div class="form-title">'+(state.editingId? 'Edit staff member':'New staff member')+'</div>';
+    html += '<input type="text" id="f-name" placeholder="Name" value="'+esc(state.formDraft.name)+'">';
+    html += '<input type="text" id="f-role" placeholder="Role (e.g. Maid, Cook, Driver) — optional" value="'+esc(state.formDraft.role)+'">';
+    html += '<input type="number" id="f-rate" placeholder="Daily rate ('+esc(state.currency)+')" min="0" step="0.01" value="'+esc(state.formDraft.rate)+'">';
+    html += '<div style="display:flex; gap:8px; margin-top:4px;">';
+    html += '<button class="btn-primary" style="flex:1;" onclick="submitForm()">'+(state.editingId?'Save changes':'Add staff')+'</button>';
+    html += '<button class="btn-secondary" style="flex:1;" onclick="cancelForm()">Cancel</button>';
+    html += '</div></div>';
+  }
+
+  if (state.workers.length===0 && !state.showForm){
+    html += '<div class="empty"><div class="small" style="margin-bottom:10px;">No staff added yet.</div>'+
+      '<button class="btn-pill-action" style="background:var(--brass);" onclick="openAddForm()">Add your first staff member</button></div>';
+  }
+
+  state.workers.forEach(w=>{
+    html += '<div class="card row-flex">';
+    html += '<div class="avatar">'+esc(initials(w.name))+'</div>';
+    html += '<div style="flex:1; min-width:0;"><div class="name">'+esc(w.name)+'</div>';
+    html += '<div class="small muted">'+(w.role? esc(w.role)+' &middot; ':'')+esc(state.currency)+' '+w.dailyRate+'/day</div></div>';
+    if (state.confirmDeleteId===w.id){
+      html += '<div style="display:flex; gap:6px; font-size:12px;">';
+      html += '<button style="background:var(--red); color:white; border:none; border-radius:6px; padding:5px 8px; cursor:pointer;" onclick="deleteWorker(\''+w.id+'\')">Delete</button>';
+      html += '<button style="background:white; border:1px solid var(--line); border-radius:6px; padding:5px 8px; cursor:pointer;" onclick="cancelDelete()">Cancel</button>';
+      html += '</div>';
+    } else {
+      html += '<div style="display:flex; gap:4px;">';
+      html += '<button class="icon-btn" onclick="openEditForm(\''+w.id+'\')">'+ICONS.pencil+'</button>';
+      html += '<button class="icon-btn" onclick="askDelete(\''+w.id+'\')" style="color:var(--red);">'+ICONS.trash+'</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderSummaryTab(){
+  const sKey = monthKeyOf(state.summaryMonth);
+  const sData = state.attendanceCache[sKey] || {};
+  const totalDays = daysInMonth(state.summaryMonth);
+  const rows = state.workers.map(w=>{
+    const wd = sData[w.id]||{};
+    const present = Object.values(wd).filter(s=>s==='P').length;
+    return Object.assign({}, w, {present, amount: present*w.dailyRate});
+  });
+  const total = rows.reduce((s,r)=>s+r.amount,0);
+
+  let html = '<div class="content">';
+  html += '<div class="month-row">';
+  html += '<button class="icon-btn" onclick="shiftSummaryMonth(-1)">'+ICONS.chevronLeft+'</button>';
+  html += '<div class="month-label serif">'+monthLabel(state.summaryMonth)+'</div>';
+  html += '<button class="icon-btn" onclick="shiftSummaryMonth(1)">'+ICONS.chevronRight+'</button>';
+  html += '</div>';
+
+  if (state.workers.length===0){
+    html += '<div class="empty"><div class="small" style="margin-bottom:10px;">No staff added yet.</div>'+
+      '<button class="btn-pill-action" style="background:var(--brass);" onclick="setTab(\'staff\')">Add your first staff member</button></div>';
+  } else {
+    rows.forEach(r=>{
+      const pct = Math.min(100, (r.present/totalDays)*100);
+      html += '<div class="card">';
+      html += '<div style="display:flex; justify-content:space-between; align-items:baseline;">';
+      html += '<div class="name">'+esc(r.name)+'</div>';
+      html += '<div class="serif" style="font-weight:700; font-size:15px; color:var(--bottle); font-variant-numeric:tabular-nums;">'+esc(state.currency)+' '+r.amount.toLocaleString()+'</div>';
+      html += '</div>';
+      html += '<div class="small muted" style="margin-top:2px;">'+r.present+' of '+totalDays+' days present &middot; '+esc(state.currency)+' '+r.dailyRate+'/day</div>';
+      html += '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;"></div></div>';
+      html += '</div>';
+    });
+
+    html += '<div class="total-card">';
+    html += '<div class="total-label">Total payable — '+monthLabel(state.summaryMonth)+'</div>';
+    if (state.editingCurrency){
+      html += '<div style="margin-top:6px;"><input type="text" id="currency-input" value="'+esc(state.currency)+'" style="width:90px; display:inline-block; margin-bottom:0;">'+
+        '<button onclick="saveCurrency()" style="margin-left:6px; background:var(--brass); color:white; border:none; border-radius:6px; padding:6px 10px; font-size:12px; cursor:pointer;">Save</button></div>';
+    } else {
+      html += '<div class="total-amt">'+esc(state.currency)+' '+total.toLocaleString()+
+        ' <button onclick="openCurrencyEdit()" style="margin-left:8px; font-size:11px; color:#CFE0D8; background:none; border:none; cursor:pointer; text-decoration:underline; vertical-align:middle;">change currency</button></div>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderNav(){
+  function navBtn(id, icon, label){
+    const active = state.tab===id;
+    return '<button class="nav-btn'+(active?' active':'')+'" onclick="setTab(\''+id+'\')">'+icon+'<span>'+label+'</span></button>';
+  }
+  return '<div class="nav">'+
+    navBtn('mark', ICONS.calendar, 'Mark')+
+    navBtn('staff', ICONS.users, 'Staff')+
+    navBtn('summary', ICONS.wallet, 'Summary')+
+    '</div>';
+}
+
+function render(){
+  let body = renderHeader() + renderError();
+  if (state.tab==='mark') body += renderMarkTab();
+  else if (state.tab==='staff') body += renderStaffTab();
+  else body += renderSummaryTab();
+  body += renderNav();
+  document.getElementById('app').innerHTML = body;
+}
+
+init();
+</script>
+</body>
+</html>
